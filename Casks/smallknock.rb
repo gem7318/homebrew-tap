@@ -1,6 +1,6 @@
 cask "smallknock" do
-  version "0.1.1"
-  sha256 "112b16662103033b005ff51e5688017b6dafaa187f26a7d53605e3845a80a602"
+  version "0.1.2"
+  sha256 "e5e16fa3016e3df21171a7d511c183d4473f25f6d2882a22a29b2f6ac43eb2a7"
 
   url "https://github.com/gem7318/smallknock/releases/download/v#{version}/SmallKnock-#{version}.dmg"
   name "SmallKnock"
