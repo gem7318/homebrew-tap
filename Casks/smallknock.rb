@@ -17,10 +17,21 @@ cask "smallknock" do
   app "SmallKnock.app"
   binary "#{appdir}/SmallKnock.app/Contents/MacOS/smallknock-cli", target: "smallknock"
 
+  # Upgrades and reinstalls run these uninstall steps too. The hooks stay through those,
+  # since the app comes back at the same path; only a real uninstall takes them out.
   uninstall quit:   "com.mgemlabs.smallknock",
             script: {
-              executable:   "#{appdir}/SmallKnock.app/Contents/MacOS/smallknock-cli",
-              args:         ["hooks", "remove"],
+              executable:   "/bin/sh",
+              args:         ["-c", <<~SH, "sh", "#{appdir}/SmallKnock.app/Contents/MacOS/smallknock-cli"],
+                pid=$PPID
+                while [ "${pid:-1}" -gt 1 ]; do
+                  case "$(ps -o command= -p "$pid")" in
+                    *brew.rb*" upgrade"|*brew.rb*" upgrade "*|*brew.rb*" reinstall"|*brew.rb*" reinstall "*) exit 0 ;;
+                  esac
+                  pid=$(ps -o ppid= -p "$pid" | tr -d " ")
+                done
+                exec "$1" hooks remove
+              SH
               must_succeed: false,
             }
 
